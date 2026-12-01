@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0f172a">
+<meta name="application-name" content="Metallurgy Calculator">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Metallurgy Calculator">
+<title>Metallurgy Calculator</title>
+<link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f172a'/%3E%3Cpolygon points='256,56 426,154 426,358 256,456 86,358 86,154' fill='none' stroke='%2338bdf8' stroke-width='18'/%3E%3Ctext x='256' y='295' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='800' font-size='168'%3EMC%3C/text%3E%3C/svg%3E">
+<link id="apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f172a'/%3E%3Cpolygon points='256,56 426,154 426,358 256,456 86,358 86,154' fill='none' stroke='%2338bdf8' stroke-width='18'/%3E%3Ctext x='256' y='295' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='800' font-size='168'%3EMC%3C/text%3E%3C/svg%3E">
+<link id="app-manifest" rel="manifest" href="">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --error-bg: #fef2f2;
+    --error-text: #991b1b;
+    --info-bg: #eff6ff;
+    --info-text: #1e3a8a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* Hide any injected Netlify Drop badge */
+  a[href*="netlify.com"], [class*="netlify"], [id*="netlify"], iframe[src*="netlify"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 2.5rem;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 0.95rem 1.15rem;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #0f172a;
+    border: 1.5px solid #38bdf8;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand h1 { font-size: 1.15rem; font-weight: 700; }
+  .brand p { font-size: 0.78rem; color: #cbd5e1; }
+  main {
+    max-width: 960px;
+    margin: 1rem auto;
+    padding: 0 0.9rem;
+    display: grid;
+    gap: 0.95rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.05rem;
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+  @media (max-width: 640px) { .controls-grid { grid-template-columns: 1fr; } }
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 0.28rem;
+  }
+  select, input[type="text"] {
+    width: 100%;
+    padding: 0.56rem 0.72rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.94rem;
+    color: var(--text);
+    background: #ffffff;
+  }
+  select:focus, input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .formula-banner {
+    background: #f1f5f9;
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    padding: 0.85rem 0.95rem;
+    margin-top: 0.85rem;
+  }
+  .formula-eq {
+    font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 1.18rem;
+    font-weight: 600;
+    color: #0f172a;
+    overflow-x: auto;
+  }
+  .formula-note { font-size: 0.82rem; color: var(--muted); margin-top: 0.35rem; }
+  .section-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 150px;
+    gap: 0.6rem;
+    align-items: end;
+    margin-bottom: 0.7rem;
+  }
+  @media (max-width: 480px) { .input-row { grid-template-columns: 1fr 120px; } }
+  .static-unit {
+    padding: 0.56rem 0.7rem;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    color: var(--muted);
+    text-align: center;
+    font-weight: 600;
+  }
+  .output-grid { display: grid; gap: 0.7rem; }
+  .output-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.8rem 0.95rem;
+    display: grid;
+    grid-template-columns: 1fr 150px;
+    gap: 0.7rem;
+    align-items: center;
+  }
+  @media (max-width: 480px) { .output-card { grid-template-columns: 1fr 120px; } }
+  .out-label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+  .out-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--primary);
+    word-break: break-all;
+  }
+  .text-badge {
+    background: var(--info-bg);
+    color: var(--info-text);
+    border: 1px solid #bfdbfe;
+    padding: 0.75rem 0.95rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .error-box {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid #fecaca;
+    padding: 0.75rem 0.95rem;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+  .btn {
+    padding: 0.46rem 0.82rem;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.45rem; }
+  th, td { padding: 0.52rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f1f5f9; font-weight: 700; color: var(--muted); }
+  canvas {
+    width: 100%;
+    height: 250px;
+    display: block;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 0.6rem;
+  }
+  footer {
+    max-width: 960px;
+    margin: 1.25rem auto 0;
+    padding: 1rem 0.9rem 0;
+    text-align: center;
+  }
+  .dev-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.95rem 1.15rem;
+  }
+  .dev-title {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.2rem;
+  }
+  .dev-name { font-size: 0.96rem; font-weight: 700; color: var(--text); }
+  .dev-meta { font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
+  @media print {
+    header, .toolbar, #chart-section, .btn { display: none !important; }
+    body { background: #ffffff; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">MC</div>
+      <div>
+        <h1>Metallurgy Calculator</h1>
+        <p>Materials Engineering Suite</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="controls-grid">
+      <div>
+        <label for="cat-select">Category</label>
+        <select id="cat-select"></select>
+      </div>
+      <div>
+        <label for="search-input">Search Formula</label>
+        <input type="text" id="search-input" placeholder="Search the formula...">
+      </div>
+    </div>
+
+    <div class="controls-grid" style="margin-top: 0.8rem;">
+      <div>
+        <label for="formula-select">Select Formula</label>
+        <select id="formula-select"></select>
+      </div>
+      <div>
+        <label for="preset-select">Unit System</label>
+        <select id="preset-select"></select>
+      </div>
+    </div>
+
+    <div class="formula-banner">
+      <div class="formula-eq" id="formula-eq">σ = F / A₀</div>
+      <div class="formula-note" id="formula-note"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">
+      <span>Input Parameters</span>
+      <button class="btn" id="reset-btn" type="button">Clear Values</button>
+    </div>
+    <div id="inputs-container"></div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><span>Calculated Results</span></div>
+    <div id="outputs-container" class="output-grid"></div>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="copy-btn" type="button">Copy Result</button>
+      <button class="btn" id="csv-btn" type="button">Export CSV</button>
+      <button class="btn" id="print-btn" type="button">Print / PDF</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><span>Calculation Summary</span></div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Parameter</th><th>Value</th><th>Unit</th></tr>
+        </thead>
+        <tbody id="summary-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="chart-section">
+    <div class="section-title"><span>Sensitivity Analysis</span></div>
+    <div class="controls-grid">
+      <div>
+        <label for="chart-x">Input Variable (X-Axis)</label>
+        <select id="chart-x"></select>
+      </div>
+      <div>
+        <label for="chart-y">Output Variable (Y-Axis)</label>
+        <select id="chart-y"></select>
+      </div>
+    </div>
+    <canvas id="sens-canvas" width="860" height="250"></canvas>
+  </section>
+</main>
+
+<footer>
+  <div class="dev-card">
+    <div class="dev-title">Developed By</div>
+    <div class="dev-name">Muhammad Mudassir &bull; Roll No: 25-MME-S1-320</div>
+    <div class="dev-meta">Department of Metallurgy and Materials Engineering</div>
+  </div>
+</footer>
+
+<script>
+const R_GAS = 8.314462618;
+const N_A = 6.02214076e23;
+const YEAR = 3.15576e7;
+
+const _KIC = {"Pa·√m": 1.0, "MPa·√m": 1e6, "ksi·√in": 1.098855e6, "MPa·√mm": 31622.7766};
+const UNITS = {
+  force: {"N": 1.0, "kN": 1e3, "MN": 1e6, "lbf": 4.4482216, "kgf": 9.80665, "kip": 4448.2216},
+  length: {"m": 1.0, "mm": 1e-3, "cm": 1e-2, "µm": 1e-6, "nm": 1e-9, "Å": 1e-10, "pm": 1e-12, "in": 0.0254, "ft": 0.3048},
+  area: {"m²": 1.0, "cm²": 1e-4, "mm²": 1e-6, "in²": 6.4516e-4, "ft²": 0.09290304},
+  volume: {"m³": 1.0, "cm³": 1e-6, "mm³": 1e-9, "L": 1e-3, "in³": 1.6387064e-5, "ft³": 0.028316847, "nm³": 1e-27, "Å³": 1e-30},
+  stress: {"Pa": 1.0, "kPa": 1e3, "MPa": 1e6, "GPa": 1e9, "psi": 6894.757293, "ksi": 6.894757293e6},
+  energy_mol: {"J/mol": 1.0, "kJ/mol": 1e3, "cal/mol": 4.184, "kcal/mol": 4184.0, "eV/atom": 96485.33212},
+  time: {"s": 1.0, "min": 60.0, "h": 3600.0, "day": 86400.0, "year": YEAR},
+  density: {"kg/m³": 1.0, "g/cm³": 1000.0, "lb/in³": 27679.9047, "lb/ft³": 16.0184634},
+  mass: {"kg": 1.0, "g": 1e-3, "mg": 1e-6, "lb": 0.45359237},
+  ratio: {"-": 1.0, "%": 0.01, "µε (microstrain)": 1e-6},
+  kic: _KIC,
+  k_cond: {"W/(m·K)": 1.0, "W/(cm·K)": 100.0, "Btu/(h·ft·°F)": 1.7307347, "cal/(s·cm·K)": 418.4},
+  h_coef: {"W/(m²·K)": 1.0, "kW/(m²·K)": 1e3, "Btu/(h·ft²·°F)": 5.678263},
+  diffusivity: {"m²/s": 1.0, "cm²/s": 1e-4, "mm²/s": 1e-6, "µm²/s": 1e-12, "in²/s": 6.4516e-4},
+  cgrad: {"kg/m⁴": 1.0, "g/cm⁴": 1e5},
+  flux: {"kg/(m²·s)": 1.0, "g/(cm²·s)": 10.0},
+  alpha: {"1/K": 1.0, "µm/(m·K)": 1e-6, "1/°F": 1.8},
+  q_flux: {"W/m²": 1.0, "kW/m²": 1e3, "W/cm²": 1e4, "Btu/(h·ft²)": 3.154591},
+  tgrad: {"K/m": 1.0, "K/mm": 1e3, "K/cm": 100.0, "°F/ft": 1.822689},
+  corr_rate: {"mm/year": 1e-3 / YEAR, "µm/year": 1e-6 / YEAR, "mpy (mil/year)": 2.54e-5 / YEAR, "in/year": 0.0254 / YEAR, "m/s": 1.0},
+  angle: {"deg": Math.PI / 180.0, "rad": 1.0},
+  molmass: {"g/mol": 1e-3, "kg/mol": 1.0},
+  cp: {"J/(kg·K)": 1.0, "kJ/(kg·K)": 1e3, "cal/(g·K)": 4184.0, "Btu/(lb·°F)": 4186.8},
+  energy_vol: {"J/m³": 1.0, "kJ/m³": 1e3, "MJ/m³": 1e6, "in·lbf/in³": 6894.757},
+  crack_rate: {"m/cycle": 1.0, "mm/cycle": 1e-3, "µm/cycle": 1e-6, "in/cycle": 0.0254},
+  strain_rate: {"1/s": 1.0, "1/min": 1 / 60.0, "1/h": 1 / 3600.0, "%/h": 0.01 / 3600.0},
+  Bchv: {"s/m²": 1.0, "s/cm²": 1e4, "min/cm²": 6e5, "min/mm²": 6e7, "min/in²": 60 / 6.4516e-4},
+  dtemp: {"K": 1.0, "°C": 1.0, "°F": 5.0 / 9.0},
+  temp: {"K": null, "°C": null, "°F": null},
+  none: {}
+};
+
+function toBase(v, dim, unit) {
+  if (dim === "temp") return unit === "K" ? v : (unit === "°C" ? v + 273.15 : (v - 32.0) * 5.0 / 9.0 + 273.15);
+  if (dim === "none") return v;
+  return v * UNITS[dim][unit];
+}
+
+function fromBase(v, dim, unit) {
+  if (dim === "temp") return unit === "K" ? v : (unit === "°C" ? v - 273.15 : (v - 273.15) * 9.0 / 5.0 + 32.0);
+  if (dim === "none") return v;
+  return v / UNITS[dim][unit];
+}
+
+const PRESETS = {
+  "Custom (Individual Units)": null,
+  "SI (m, Pa, K)": {
+    force: "N", length: "m", area: "m²", volume: "m³", stress: "Pa", temp: "K", dtemp: "K",
+    energy_mol: "J/mol", time: "s", density: "kg/m³", mass: "kg", kic: "Pa·√m",
+    k_cond: "W/(m·K)", h_coef: "W/(m²·K)", diffusivity: "m²/s", cgrad: "kg/m⁴",
+    flux: "kg/(m²·s)", alpha: "1/K", q_flux: "W/m²", tgrad: "K/m", corr_rate: "m/s",
+    angle: "rad", molmass: "kg/mol", cp: "J/(kg·K)", energy_vol: "J/m³",
+    crack_rate: "m/cycle", strain_rate: "1/s", Bchv: "s/m²"
+  },
+  "Metric (mm, MPa, °C)": {
+    force: "kN", length: "mm", area: "mm²", volume: "cm³", stress: "MPa", temp: "°C",
+    dtemp: "°C", energy_mol: "kJ/mol", time: "s", density: "g/cm³", mass: "g",
+    kic: "MPa·√m", k_cond: "W/(m·K)", h_coef: "W/(m²·K)", diffusivity: "mm²/s",
+    cgrad: "g/cm⁴", flux: "g/(cm²·s)", alpha: "µm/(m·K)", q_flux: "kW/m²", tgrad: "K/mm",
+    corr_rate: "mm/year", angle: "deg", molmass: "g/mol", cp: "kJ/(kg·K)",
+    energy_vol: "MJ/m³", crack_rate: "mm/cycle", strain_rate: "1/h", Bchv: "min/cm²"
+  },
+  "Imperial (in, ksi, °F)": {
+    force: "lbf", length: "in", area: "in²", volume: "in³", stress: "ksi", temp: "°F",
+    dtemp: "°F", energy_mol: "kcal/mol", time: "h", density: "lb/in³", mass: "lb",
+    kic: "ksi·√in", k_cond: "Btu/(h·ft·°F)", h_coef: "Btu/(h·ft²·°F)", diffusivity: "in²/s",
+    alpha: "1/°F", q_flux: "Btu/(h·ft²)", tgrad: "°F/ft", corr_rate: "mpy (mil/year)",
+    angle: "deg", molmass: "g/mol", cp: "Btu/(lb·°F)", energy_vol: "in·lbf/in³",
+    crack_rate: "in/cycle", strain_rate: "1/h", Bchv: "min/in²"
+  }
+};
+
+function erf(x) {
+  const sign = x >= 0 ? 1 : -1;
+  x = Math.abs(x);
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const t = 1.0 / (1.0 + p * x);
+  const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+  return sign * y;
+}
+function need(cond, msg) { if (!cond) throw new Error(msg); }
+
+const FORMULAS = [];
+function I(key, label, def, dim = "none", unit = null, ulabel = "", pos = false, options = null) {
+  if (unit === null && dim !== "none") unit = Object.keys(UNITS[dim])[0];
+  return { key, label, default: def, dim, unit, ulabel, pos, options };
+}
+function O(label, dim = "none", unit = null, ulabel = "", text = false) {
+  if (unit === null && dim !== "none") unit = Object.keys(UNITS[dim])[0];
+  return { label, dim, unit, ulabel, text };
+}
+function F(cat, name, eq, inputs, outputs, fn, note = "") {
+  FORMULAS.push({ id: FORMULAS.length + 1, cat, name, eq, inputs, outputs, fn, note });
+}
+
+const A = "A. Mechanical Properties";
+F(A, "Engineering Stress", "σ = F / A₀", [I("F", "Force F", 10, "force", "kN"), I("A0", "Original area A₀", 78.5, "area", "mm²", "", true)], [O("Stress σ", "stress", "MPa")], v => [v.F / v.A0]);
+F(A, "Engineering Strain", "ε = (L − L₀) / L₀", [I("L", "Final length L", 52, "length", "mm"), I("L0", "Original length L₀", 50, "length", "mm", "", true)], [O("Strain ε", "ratio", "%")], v => [(v.L - v.L0) / v.L0]);
+F(A, "True Stress", "σₜ = σ (1 + ε)", [I("s", "Engineering stress σ", 400, "stress", "MPa"), I("e", "Engineering strain ε", 0.10, "ratio", "-")], [O("True stress σₜ", "stress", "MPa")], v => [v.s * (1 + v.e)]);
+F(A, "True Strain", "εₜ = ln(1 + ε)", [I("e", "Engineering strain ε", 0.10, "ratio", "-")], [O("True strain εₜ", "ratio", "-")], v => { need(v.e > -1, "ε must be greater than -1"); return [Math.log(1 + v.e)]; });
+F(A, "Hooke's Law", "σ = E · ε", [I("E", "Young's modulus E", 200, "stress", "GPa"), I("e", "Strain ε", 0.001, "ratio", "-")], [O("Stress σ", "stress", "MPa")], v => [v.E * v.e], "Valid only in the linear elastic region.");
+F(A, "Hollomon (Strain Hardening)", "σₜ = K · εₜⁿ", [I("K", "Strength coefficient K", 900, "stress", "MPa"), I("e", "True strain εₜ", 0.10, "ratio", "-"), I("n", "Strain hardening exponent n", 0.20, "none")], [O("True stress σₜ", "stress", "MPa")], v => { need(v.e >= 0, "True strain εₜ cannot be negative"); return [v.K * Math.pow(v.e, v.n)]; });
+F(A, "% Elongation", "%EL = [(L_f − L₀) / L₀] × 100", [I("Lf", "Fracture length L_f", 60, "length", "mm"), I("L0", "Original gauge length L₀", 50, "length", "mm", "", true)], [O("Elongation", "ratio", "%")], v => [(v.Lf - v.L0) / v.L0]);
+F(A, "% Reduction of Area", "%RA = [(A₀ − A_f) / A₀] × 100", [I("A0", "Original area A₀", 78.5, "area", "mm²", "", true), I("Af", "Fracture area A_f", 40, "area", "mm²")], [O("Reduction of area", "ratio", "%")], v => [(v.A0 - v.Af) / v.A0]);
+F(A, "Resilience (Modulus of Resilience)", "U_r = σ_y² / (2E)", [I("sy", "Yield strength σ_y", 350, "stress", "MPa"), I("E", "Young's modulus E", 200, "stress", "GPa", "", true)], [O("Resilience U_r", "energy_vol", "kJ/m³")], v => [(v.sy * v.sy) / (2 * v.E)]);
+F(A, "Toughness (Approx. Ductile)", "U_T ≈ [(σ_y + σ_u) / 2] · ε_f", [I("sy", "Yield strength σ_y", 350, "stress", "MPa"), I("su", "Tensile strength σ_u", 500, "stress", "MPa"), I("ef", "Fracture strain ε_f", 0.25, "ratio", "-")], [O("Toughness U_T", "energy_vol", "MJ/m³")], v => [((v.sy + v.su) / 2) * v.ef]);
+F(A, "Poisson's Ratio", "ν = −ε_lat / ε_axial", [I("el", "Lateral strain ε_lat", -0.0003, "ratio", "-"), I("ea", "Axial strain ε_axial", 0.001, "ratio", "-")], [O("Poisson's ratio ν", "none")], v => { need(v.ea !== 0, "Axial strain cannot be zero"); return [-v.el / v.ea]; });
+F(A, "Shear Modulus", "G = E / [2(1 + ν)]", [I("E", "Young's modulus E", 200, "stress", "GPa"), I("nu", "Poisson's ratio ν", 0.30, "none")], [O("Shear modulus G", "stress", "GPa")], v => { need(v.nu > -1, "ν must be greater than -1"); return [v.E / (2 * (1 + v.nu))]; });
+F(A, "Hall-Petch Equation", "σ_y = σ₀ + k · d⁻¹/²", [I("s0", "Friction stress σ₀", 70, "stress", "MPa"), I("k", "Hall-Petch constant k", 0.6, "kic", "MPa·√m"), I("d", "Grain diameter d", 20, "length", "µm", "", true)], [O("Yield strength σ_y", "stress", "MPa")], v => [v.s0 + v.k / Math.sqrt(v.d)]);
+F(A, "Von Mises Stress", "σ_v = √[ ½((σ₁−σ₂)² + (σ₂−σ₃)² + (σ₃−σ₁)²) ]", [I("s1", "Principal stress σ₁", 300, "stress", "MPa"), I("s2", "Principal stress σ₂", 100, "stress", "MPa"), I("s3", "Principal stress σ₃", 0, "stress", "MPa")], [O("Von Mises stress σ_v", "stress", "MPa")], v => [Math.sqrt(0.5 * ((v.s1 - v.s2) ** 2 + (v.s2 - v.s3) ** 2 + (v.s3 - v.s1) ** 2))]);
+F(A, "Tresca (Max Shear Stress)", "τ_max = (σ₁ − σ₃) / 2", [I("s1", "Max principal stress σ₁", 300, "stress", "MPa"), I("s3", "Min principal stress σ₃", 0, "stress", "MPa")], [O("Max shear τ_max", "stress", "MPa")], v => [(v.s1 - v.s3) / 2]);
+F(A, "Safety Factor", "n = σ_y / σ_allow", [I("sy", "Yield strength σ_y", 350, "stress", "MPa"), I("sa", "Allowable stress σ_allow", 175, "stress", "MPa", "", true)], [O("Safety factor n", "none")], v => [v.sy / v.sa]);
+F(A, "Hardness to UTS (Steel Approx.)", "UTS (MPa) ≈ 3.45 × HB", [I("HB", "Brinell hardness HB", 200, "none", null, "HB (kgf/mm²)", true)], [O("Tensile strength UTS", "stress", "MPa")], v => [3.45e6 * v.HB]);
+F(A, "Cold Work (%CW)", "%CW = [(A₀ − A_f) / A₀] × 100", [I("A0", "Initial area A₀", 100, "area", "mm²", "", true), I("Af", "Final area A_f", 80, "area", "mm²")], [O("Cold work", "ratio", "%")], v => [(v.A0 - v.Af) / v.A0]);
+
+const B = "B. Fracture, Fatigue & Creep";
+F(B, "Fracture Mechanics (K_I & Critical Crack)", "K_I = Y·σ·√(πa)  |  a_c = (1/π)·(K_IC / Yσ)²", [I("Y", "Geometry factor Y", 1.12, "none"), I("s", "Applied stress σ", 300, "stress", "MPa", "", true), I("a", "Crack length a", 2, "length", "mm", "", true), I("Kic", "Fracture toughness K_IC", 50, "kic", "MPa·√m")], [O("Stress intensity K_I", "kic", "MPa·√m"), O("Critical crack size a_c", "length", "mm")], v => [v.Y * v.s * Math.sqrt(Math.PI * v.a), Math.pow(v.Kic / (v.Y * v.s), 2) / Math.PI]);
+F(B, "Fatigue (Basquin Equation)", "σ_a = σ_f' · (2N_f)^b", [I("sf", "Fatigue strength coeff. σ_f'", 1000, "stress", "MPa"), I("b", "Basquin exponent b", -0.09, "none"), I("N", "Cycles to failure N_f", 1e6, "none", null, "cycles", true)], [O("Stress amplitude σ_a", "stress", "MPa")], v => [v.sf * Math.pow(2 * v.N, v.b)]);
+F(B, "Goodman Diagram", "σ_a / S_e + σ_m / σ_u = 1 / n", [I("sa", "Stress amplitude σ_a", 150, "stress", "MPa"), I("sm", "Mean stress σ_m", 100, "stress", "MPa"), I("Se", "Endurance limit S_e", 250, "stress", "MPa", "", true), I("su", "Tensile strength σ_u", 600, "stress", "MPa", "", true)], [O("Goodman index (< 1 = safe)", "none"), O("Fatigue safety factor n", "none")], v => { const idx = v.sa / v.Se + v.sm / v.su; need(idx !== 0, "Applied stress cannot be zero"); return [idx, 1.0 / idx]; });
+F(B, "Paris Law (Crack Growth)", "da/dN = C · (ΔK)^m", [I("C", "Paris constant C", 1e-11, "none", null, "m/cycle per (MPa√m)^m"), I("m", "Exponent m", 3, "none"), I("dK", "Stress intensity range ΔK", 20, "kic", "MPa·√m", "", true)], [O("Crack growth rate da/dN", "crack_rate", "mm/cycle")], v => [v.C * Math.pow(v.dK / 1e6, v.m)]);
+F(B, "Larson-Miller Parameter", "P = T · (C + log₁₀ t)", [I("T", "Temperature T", 600, "temp", "°C"), I("t", "Rupture time t", 1000, "time", "h", "", true), I("C", "Constant C", 20, "none")], [O("Larson-Miller P", "none", null, "K (t in hours)")], v => [v.T * (v.C + Math.log10(v.t / 3600.0))]);
+F(B, "Creep Rate (Power Law)", "ε̇ = A · σⁿ · exp(−Q / RT)", [I("A", "Constant A", 1000.0, "none", null, "1/s per MPaⁿ"), I("s", "Stress σ", 100, "stress", "MPa"), I("n", "Stress exponent n", 5, "none"), I("Q", "Activation energy Q", 300, "energy_mol", "kJ/mol"), I("T", "Temperature T", 600, "temp", "°C")], [O("Creep rate ε̇", "strain_rate", "1/h")], v => [v.A * Math.pow(v.s / 1e6, v.n) * Math.exp(-v.Q / (R_GAS * v.T))]);
+
+const C = "C. Crystal, Diffusion & Heat";
+F(C, "Theoretical Density", "ρ = (n · A) / (V_c · N_A)", [I("n", "Atoms per unit cell n", 2, "none", null, "", true), I("A", "Atomic mass A", 55.845, "molmass", "g/mol", "", true), I("V", "Unit cell volume V_c", 23.54, "volume", "Å³", "", true)], [O("Density ρ", "density", "g/cm³")], v => [(v.n * v.A) / (v.V * N_A)]);
+const _CRYSTALS = {"SC (Simple Cubic)": [1, 6, Math.PI / 6], "BCC": [2, 8, Math.PI * Math.sqrt(3) / 8], "FCC": [4, 12, Math.PI / (3 * Math.sqrt(2))], "HCP": [6, 12, Math.PI / (3 * Math.sqrt(2))], "Diamond Cubic": [8, 4, Math.PI * Math.sqrt(3) / 16]};
+F(C, "Atomic Packing Factor (APF)", "APF = (n · 4/3 π R³) / V_c", [I("c", "Crystal structure", "FCC", "none", null, "", false, Object.keys(_CRYSTALS))], [O("APF", "none"), O("Atoms per unit cell", "none"), O("Coordination number", "none")], v => [_CRYSTALS[v.c][2], _CRYSTALS[v.c][0], _CRYSTALS[v.c][1]]);
+const _LATT = {"FCC (a = 4R/√2)": 4 / Math.sqrt(2), "BCC (a = 4R/√3)": 4 / Math.sqrt(3), "SC (a = 2R)": 2.0, "HCP (a = 2R)": 2.0, "Diamond Cubic (a = 8R/√3)": 8 / Math.sqrt(3)};
+F(C, "Lattice Parameter", "a_FCC = 4R/√2  |  a_BCC = 4R/√3", [I("c", "Crystal structure", "BCC (a = 4R/√3)", "none", null, "", false, Object.keys(_LATT)), I("R", "Atomic radius R", 1.241, "length", "Å", "", true)], [O("Lattice parameter a", "length", "Å")], v => [_LATT[v.c] * v.R]);
+F(C, "Bragg's Law (XRD)", "n·λ = 2·d·sin(θ)", [I("n", "Diffraction order n", 1, "none", null, "", true), I("lam", "Wavelength λ", 1.5406, "length", "Å", "", true), I("d", "Interplanar spacing d", 2.027, "length", "Å", "", true)], [O("Bragg angle θ", "angle", "deg"), O("Diffraction angle 2θ", "angle", "deg")], v => { const x = (v.n * v.lam) / (2 * v.d); need(Math.abs(x) <= 1, "nλ / 2d > 1"); const th = Math.asin(x); return [th, 2 * th]; });
+F(C, "Plane Spacing (Cubic)", "d_hkl = a / √(h² + k² + l²)", [I("a", "Lattice parameter a", 2.866, "length", "Å", "", true), I("h", "h", 1, "none"), I("k", "k", 1, "none"), I("l", "l", 0, "none")], [O("Plane spacing d", "length", "Å")], v => { const s = v.h * v.h + v.k * v.k + v.l * v.l; need(s > 0, "h, k, l cannot all be zero"); return [v.a / Math.sqrt(s)]; });
+F(C, "Vacancy Concentration", "N_v = N · exp(−Q_v / kT)", [I("N", "Atomic sites N", 8.5e28, "none", null, "m⁻³", true), I("Qv", "Vacancy formation energy Q_v", 0.9, "energy_mol", "eV/atom"), I("T", "Temperature T", 1000, "temp", "K")], [O("Vacancies N_v", "none", null, "m⁻³"), O("Vacancy fraction N_v/N", "ratio", "-")], v => { need(v.T > 0, "T must be positive"); const frac = Math.exp(-v.Qv / (R_GAS * v.T)); return [v.N * frac, frac]; });
+F(C, "Fick's First Law (Steady Diffusion)", "J = −D · (dC / dx)", [I("D", "Diffusivity D", 1e-11, "diffusivity", "m²/s"), I("g", "Concentration gradient dC/dx", -2.3e4, "cgrad", "kg/m⁴")], [O("Diffusion flux J", "flux", "kg/(m²·s)")], v => [-v.D * v.g]);
+F(C, "Carburizing (Fick's 2nd Law)", "C(x,t) = C_s − (C_s − C₀) · erf(x / 2√Dt)", [I("Cs", "Surface carbon C_s (wt%)", 1.0, "none", null, "wt%"), I("C0", "Initial carbon C₀ (wt%)", 0.2, "none", null, "wt%"), I("x", "Case depth x", 1, "length", "mm"), I("t", "Time t", 10, "time", "h", "", true), I("D", "Diffusivity D", 1e-11, "diffusivity", "m²/s", "", true)], [O("Carbon C(x,t)", "none", null, "wt%")], v => { need(v.D * v.t > 0, "D and t must be positive"); need(v.x >= 0, "x cannot be negative"); return [v.Cs - (v.Cs - v.C0) * erf(v.x / (2 * Math.sqrt(v.D * v.t)))]; });
+F(C, "Diffusivity (Arrhenius)", "D = D₀ · exp(−Q / RT)", [I("D0", "Pre-exponential D₀", 2.3e-5, "diffusivity", "m²/s"), I("Q", "Activation energy Q", 148, "energy_mol", "kJ/mol"), I("T", "Temperature T", 925, "temp", "°C")], [O("Diffusivity D", "diffusivity", "m²/s")], v => { need(v.T > 0, "Temperature must be positive"); return [v.D0 * Math.exp(-v.Q / (R_GAS * v.T))]; });
+F(C, "Thermal Expansion", "ΔL = α · L₀ · ΔT", [I("a", "Expansion coeff. α", 12, "alpha", "µm/(m·K)"), I("L0", "Original length L₀", 1000, "length", "mm"), I("dT", "Temperature change ΔT", 100, "dtemp", "°C")], [O("Length change ΔL", "length", "mm")], v => [v.a * v.L0 * v.dT]);
+F(C, "Fourier's Law (Heat Conduction)", "q = −k · (dT / dx)", [I("k", "Thermal conductivity k", 45, "k_cond", "W/(m·K)"), I("g", "Temperature gradient dT/dx", -1000, "tgrad", "K/m")], [O("Heat flux q", "q_flux", "kW/m²")], v => [-v.k * v.g]);
+F(C, "Biot Number", "Bi = (h · L_c) / k", [I("h", "Heat transfer coeff. h", 1000, "h_coef", "W/(m²·K)", "", true), I("Lc", "Characteristic length L_c = V/A", 5, "length", "mm", "", true), I("k", "Thermal conductivity k", 45, "k_cond", "W/(m·K)", "", true)], [O("Biot number Bi", "none"), O("Interpretation", "none", null, "", true)], v => { const bi = (v.h * v.Lc) / v.k; return [bi, bi < 0.1 ? "Bi < 0.1: Uniform internal temperature (Lumped Capacitance valid)." : "Bi ≥ 0.1: Significant internal thermal gradient during quenching."]; });
+F(C, "Lumped Cooling (Newton)", "T(t) = T_∞ + (T₀ − T_∞) · exp(−hAt / ρVc)", [I("T0", "Initial temperature T₀", 850, "temp", "°C"), I("Tinf", "Quenchant temperature T_∞", 25, "temp", "°C"), I("h", "Heat transfer coeff. h", 1000, "h_coef", "W/(m²·K)", "", true), I("A", "Surface area A", 49.1, "area", "cm²", "", true), I("V", "Volume V", 24.5, "volume", "cm³", "", true), I("rho", "Density ρ", 7.85, "density", "g/cm³", "", true), I("c", "Specific heat c", 0.5, "cp", "kJ/(kg·K)", "", true), I("t", "Time t", 10, "time", "s")], [O("Temperature T(t)", "temp", "°C"), O("Time constant τ", "time", "s")], v => { need(v.rho * v.V * v.c > 0, "ρ, V, c must be positive"); const tau = (v.rho * v.V * v.c) / (v.h * v.A); return [v.Tinf + (v.T0 - v.Tinf) * Math.exp(-v.t / tau), tau]; });
+
+const D = "D. Phase Diagram & Heat Treatment";
+F(D, "Lever Rule", "W_α = (C_β − C₀) / (C_β − C_α)", [I("C0", "Alloy composition C₀ (wt%)", 0.4, "none", null, "wt%"), I("Ca", "Phase α composition C_α (wt%)", 0.022, "none", null, "wt%"), I("Cb", "Phase β composition C_β (wt%)", 0.77, "none", null, "wt%")], [O("Phase fraction W_α", "ratio", "%"), O("Phase fraction W_β", "ratio", "%")], v => { need(v.Cb !== v.Ca, "C_α and C_β cannot be equal"); const wa = (v.Cb - v.C0) / (v.Cb - v.Ca); need(wa >= -1e-9 && wa <= 1 + 1e-9, "C₀ must lie between C_α and C_β"); return [wa, 1 - wa]; });
+F(D, "Gibbs Phase Rule", "F = C − P + N", [I("c", "Components C", 2, "none", null, "", true), I("p", "Phases P", 2, "none", null, "", true), I("N", "Non-compositional variables N", "1 - Constant Pressure (T varies)", "none", null, "", false, ["1 - Constant Pressure (T varies)", "2 - Both T and P vary"])], [O("Degrees of freedom F", "none")], v => [v.c - v.p + (v.N.startsWith("1") ? 1 : 2)]);
+F(D, "Carbon Equivalent (IIW)", "CE = C + Mn/6 + (Cr+Mo+V)/5 + (Ni+Cu)/15", [["C", 0.20], ["Mn", 0.80], ["Cr", 0.0], ["Mo", 0.0], ["V", 0.0], ["Ni", 0.0], ["Cu", 0.0]].map(([e, d]) => I(e, `${e} (wt%)`, d, "none", null, "wt%")), [O("Carbon Equivalent CE", "none"), O("Weldability Guide", "none", null, "", true)], v => { const ce = v.C + v.Mn / 6 + (v.Cr + v.Mo + v.V) / 5 + (v.Ni + v.Cu) / 15; let s = "Difficult weldability: preheat, controlled cooling & PWHT required."; if (ce < 0.35) s = "Excellent weldability — generally no preheat needed."; else if (ce < 0.45) s = "Good weldability — light preheat for thick sections."; else if (ce < 0.60) s = "Fair weldability — preheat and low-hydrogen electrodes required."; return [ce, s]; });
+F(D, "Pcm (Weld Cracking Parameter)", "P_cm = C + Si/30 + (Mn+Cu+Cr)/20 + Ni/60 + Mo/15 + V/10 + 5B", [["C", 0.10], ["Si", 0.25], ["Mn", 1.20], ["Cu", 0.0], ["Cr", 0.0], ["Ni", 0.0], ["Mo", 0.0], ["V", 0.0], ["B", 0.0]].map(([e, d]) => I(e, `${e} (wt%)`, d, "none", null, "wt%")), [O("P_cm", "none")], v => [v.C + v.Si / 30 + (v.Mn + v.Cu + v.Cr) / 20 + v.Ni / 60 + v.Mo / 15 + v.V / 10 + 5 * v.B]);
+F(D, "Martensite Start M_s (Andrews)", "M_s (°C) = 539 − 423C − 30.4Mn − 17.7Ni − 12.1Cr − 7.5Mo", [["C", 0.40], ["Mn", 0.85], ["Ni", 0.0], ["Cr", 1.0], ["Mo", 0.2]].map(([e, d]) => I(e, `${e} (wt%)`, d, "none", null, "wt%")), [O("M_s Temperature", "temp", "°C")], v => [539 - 423 * v.C - 30.4 * v.Mn - 17.7 * v.Ni - 12.1 * v.Cr - 7.5 * v.Mo + 273.15]);
+F(D, "A3 Temperature (Andrews)", "A₃ (°C) = 910 − 203√C − 15.2Ni + 44.7Si + 31.5Mo − 30Mn − 11Cr − 20Cu", [["C", 0.40], ["Ni", 0.0], ["Si", 0.25], ["Mo", 0.2], ["Mn", 0.85], ["Cr", 1.0], ["Cu", 0.0]].map(([e, d]) => I(e, `${e} (wt%)`, d, "none", null, "wt%")), [O("A₃ Temperature", "temp", "°C")], v => { need(v.C >= 0, "C cannot be negative"); return [910 - 203 * Math.sqrt(v.C) - 15.2 * v.Ni + 44.7 * v.Si + 31.5 * v.Mo - 30 * v.Mn - 11 * v.Cr - 20 * v.Cu + 273.15]; });
+F(D, "Grossmann Hardenability D_I", "D_I = D_I,base(C) × f_Mn · f_Si · f_Cr · f_Ni · f_Mo · f_Cu", [["C", 0.40], ["Mn", 0.85], ["Si", 0.25], ["Cr", 1.0], ["Ni", 0.0], ["Mo", 0.2], ["Cu", 0.0]].map(([e, d]) => I(e, `${e} (wt%)`, d, "none", null, "wt%")), [O("Ideal critical diameter D_I", "length", "mm"), O("Total multiplying factor", "none"), O("Base D_I (Carbon only)", "length", "mm")], v => { const baseIn = 0.316 * Math.sqrt(Math.max(v.C, 0.05)); const f = (1 + 3.333 * v.Mn) * (1 + 0.7 * v.Si) * (1 + 2.16 * v.Cr) * (1 + 0.363 * v.Ni) * (1 + 3.0 * v.Mo) * (1 + 0.365 * v.Cu); return [baseIn * f * 0.0254, f, baseIn * 0.0254]; });
+F(D, "Martensite Fraction (Koistinen-Marburger)", "f_M = 1 − exp[−0.011 · (M_s − T)]", [I("Ms", "Martensite start M_s", 330, "temp", "°C"), I("T", "Quench end temperature T", 25, "temp", "°C")], [O("Martensite fraction f_M", "ratio", "%")], v => [1 - Math.exp(-0.011 * Math.max(v.Ms - v.T, 0.0))]);
+F(D, "Avrami Equation (Phase Kinetics)", "f = 1 − exp(−k · tⁿ)", [I("k", "Rate constant k", 1e-5, "none", null, "s⁻ⁿ"), I("n", "Avrami exponent n", 2.5, "none"), I("t", "Time t", 100, "time", "s")], [O("Transformed fraction f", "ratio", "%")], v => { need(v.t >= 0, "Time t cannot be negative"); return [1 - Math.exp(-v.k * Math.pow(v.t, v.n))]; });
+F(D, "Pearlite Fraction (Hypoeutectoid)", "W_p = (C₀ − 0.022) / (0.77 − 0.022)", [I("C0", "Steel carbon C₀ (wt%)", 0.45, "none", null, "wt%")], [O("Pearlite fraction W_p", "ratio", "%"), O("Proeutectoid ferrite", "ratio", "%")], v => { need(v.C0 >= 0.022 && v.C0 <= 0.77, "C₀ must be between 0.022 and 0.77 wt%"); const wp = (v.C0 - 0.022) / (0.77 - 0.022); return [wp, 1 - wp]; });
+
+const E = "E. Casting & Corrosion";
+F(E, "Chvorinov's Rule (Solidification)", "t = B · (V / A)²", [I("B", "Mold constant B", 2.0, "Bchv", "min/cm²"), I("V", "Casting volume V", 1000, "volume", "cm³", "", true), I("A", "Casting surface area A", 600, "area", "cm²", "", true)], [O("Solidification time t", "time", "min")], v => [v.B * Math.pow(v.V / v.A, 2)]);
+F(E, "Corrosion Rate (ASTM G31)", "CR = (K · W) / (A · t · ρ)", [I("W", "Mass loss W", 0.5, "mass", "g"), I("A", "Exposed area A", 20, "area", "cm²", "", true), I("t", "Exposure time t", 720, "time", "h", "", true), I("rho", "Alloy density ρ", 7.86, "density", "g/cm³", "", true)], [O("Corrosion rate CR", "corr_rate", "mm/year")], v => [v.W / (v.A * v.t * v.rho)]);
+F(E, "PREN (Pitting Resistance, Stainless)", "PREN = %Cr + 3.3·%Mo + 16·%N", [I("Cr", "Cr (wt%)", 17.0, "none", null, "wt%"), I("Mo", "Mo (wt%)", 2.1, "none", null, "wt%"), I("N", "N (wt%)", 0.1, "none", null, "wt%")], [O("PREN", "none"), O("Corrosion Assessment", "none", null, "", true)], v => { const p = v.Cr + 3.3 * v.Mo + 16 * v.N; let msg = "Standard resistance (< 32): susceptible to pitting in warm chlorides."; if (p >= 40) msg = "Super-duplex grade resistance (≥ 40): severe seawater/chloride service."; else if (p >= 32) msg = "Marine grade resistance (≥ 32): good chloride pitting resistance."; return [p, msg]; });
+
+let currentFormula = FORMULAS[0], stateValues = {}, stateUnits = {}, outUnits = {};
+
+function fmtNum(x) {
+  if (!isFinite(x)) return "NaN";
+  if (x === 0) return "0";
+  const ax = Math.abs(x);
+  return (ax >= 1e-3 && ax < 1e7) ? Number(x.toPrecision(6)).toString() : x.toExponential(4);
+}
+
+function initSelectors() {
+  const catSel = document.getElementById("cat-select");
+  catSel.innerHTML = ["All Categories", ...new Set(FORMULAS.map(f => f.cat))].map(c => `<option value="${c}">${c}</option>`).join("");
+  document.getElementById("preset-select").innerHTML = Object.keys(PRESETS).map(p => `<option value="${p}">${p}</option>`).join("");
+}
+
+function refreshFormulaList() {
+  const cat = document.getElementById("cat-select").value;
+  const q = document.getElementById("search-input").value.trim().toLowerCase();
+  const pool = FORMULAS.filter(f => (cat === "All Categories" || f.cat === cat) && f.name.toLowerCase().includes(q));
+  const fSel = document.getElementById("formula-select");
+  if (!pool.length) { fSel.innerHTML = `<option value="">No formula found</option>`; return; }
+  fSel.innerHTML = pool.map(f => `<option value="${f.id}">${f.id}. ${f.name}</option>`).join("");
+  loadFormula(pool[0].id);
+}
+
+function loadFormula(id, clearInputs = false) {
+  const fm = FORMULAS.find(f => f.id === Number(id));
+  if (!fm) return;
+  currentFormula = fm;
+  const preset = PRESETS[document.getElementById("preset-select").value];
+  stateValues = {}; stateUnits = {}; outUnits = {};
+
+  fm.inputs.forEach(sp => {
+    if (sp.options) { stateValues[sp.key] = sp.default; return; }
+    let u = sp.unit;
+    if (preset && sp.dim !== "none" && preset[sp.dim]) u = preset[sp.dim];
+    stateUnits[sp.key] = u;
+    if (clearInputs) { stateValues[sp.key] = ""; }
+    else {
+      const valInTarget = sp.dim === "none" ? sp.default : fromBase(toBase(sp.default, sp.dim, sp.unit), sp.dim, u);
+      stateValues[sp.key] = fmtNum(valInTarget);
+    }
+  });
+
+  fm.outputs.forEach((op, idx) => {
+    if (op.text || op.dim === "none") return;
+    let u = op.unit;
+    if (preset && preset[op.dim]) u = preset[op.dim];
+    outUnits[idx] = u;
+  });
+
+  document.getElementById("formula-eq").textContent = fm.eq;
+  const noteEl = document.getElementById("formula-note");
+  noteEl.textContent = fm.note ? `Note: ${fm.note}` : "";
+  noteEl.style.display = fm.note ? "block" : "none";
+
+  renderInputs();
+  setupChartSelectors();
+  recalculate();
+}
+
+function renderInputs() {
+  const container = document.getElementById("inputs-container");
+  container.innerHTML = "";
+  currentFormula.inputs.forEach(sp => {
+    const row = document.createElement("div");
+    row.className = "input-row";
+    const left = document.createElement("div");
+    const lbl = document.createElement("label");
+    lbl.textContent = sp.label;
+    left.appendChild(lbl);
+
+    if (sp.options) {
+      row.style.gridTemplateColumns = "1fr";
+      const sel = document.createElement("select");
+      sp.options.forEach(opt => {
+        const o = document.createElement("option");
+        o.value = opt; o.textContent = opt;
+        if (stateValues[sp.key] === opt) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", () => { stateValues[sp.key] = sel.value; recalculate(); });
+      left.appendChild(sel); row.appendChild(left); container.appendChild(row);
+      return;
+    }
+
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.inputMode = "decimal";
+    inp.placeholder = `Enter value (${sp.dim === "none" ? (sp.ulabel || "number") : stateUnits[sp.key]})`;
+    inp.value = stateValues[sp.key];
+    inp.addEventListener("input", () => { stateValues[sp.key] = inp.value; recalculate(); });
+    left.appendChild(inp); row.appendChild(left);
+
+    const right = document.createElement("div");
+    if (sp.dim === "none") {
+      const box = document.createElement("div");
+      box.className = "static-unit"; box.textContent = sp.ulabel || "—";
+      right.appendChild(box);
+    } else {
+      const uLbl = document.createElement("label"); uLbl.textContent = "Unit";
+      const uSel = document.createElement("select");
+      Object.keys(UNITS[sp.dim]).forEach(u => {
+        const o = document.createElement("option"); o.value = u; o.textContent = u;
+        if (stateUnits[sp.key] === u) o.selected = true;
+        uSel.appendChild(o);
+      });
+      uSel.addEventListener("change", () => {
+        const oldU = stateUnits[sp.key], newU = uSel.value;
+        const parsed = parseFloat(String(stateValues[sp.key]).replace(/,/g, ""));
+        if (!isNaN(parsed)) {
+          stateValues[sp.key] = fmtNum(fromBase(toBase(parsed, sp.dim, oldU), sp.dim, newU));
+          inp.value = stateValues[sp.key];
+        }
+        stateUnits[sp.key] = newU; recalculate();
+      });
+      right.appendChild(uLbl); right.appendChild(uSel);
+    }
+    row.appendChild(right); container.appendChild(row);
+  });
+}
+
+function getBaseInputs() {
+  const base = {}, disp = [];
+  for (const sp of currentFormula.inputs) {
+    if (sp.options) { base[sp.key] = stateValues[sp.key]; disp.push([sp.label, stateValues[sp.key], ""]); continue; }
+    const rawStr = String(stateValues[sp.key] ?? "").replace(/,/g, "").trim();
+    if (rawStr === "") throw new Error(`Enter a value for "${sp.label}".`);
+    const raw = parseFloat(rawStr);
+    if (isNaN(raw)) throw new Error(`Please enter a valid number for "${sp.label}".`);
+    const b = sp.dim === "none" ? raw : toBase(raw, sp.dim, stateUnits[sp.key]);
+    if (sp.pos && b <= 0) throw new Error(`"${sp.label}" must be greater than zero.`);
+    base[sp.key] = b;
+    disp.push([sp.label, fmtNum(raw), sp.dim === "none" ? sp.ulabel : stateUnits[sp.key]]);
+  }
+  return { base, disp };
+}
+
+function recalculate() {
+  const outContainer = document.getElementById("outputs-container");
+  const tbody = document.getElementById("summary-tbody");
+  outContainer.innerHTML = ""; tbody.innerHTML = "";
+
+  try {
+    const { base, disp } = getBaseInputs();
+    const res = currentFormula.fn(base);
+    const outSummary = [];
+
+    currentFormula.outputs.forEach((op, idx) => {
+      const val = res[idx];
+      if (op.text) {
+        const div = document.createElement("div"); div.className = "text-badge";
+        div.textContent = `${op.label}: ${val}`;
+        outContainer.appendChild(div); outSummary.push([op.label, val, ""]);
+        return;
+      }
+      const card = document.createElement("div"); card.className = "output-card";
+      if (op.dim === "none") card.style.gridTemplateColumns = "1fr 115px";
+
+      const left = document.createElement("div");
+      const lbl = document.createElement("div"); lbl.className = "out-label"; lbl.textContent = op.label;
+      const valEl = document.createElement("div"); valEl.className = "out-value";
+      const shown = op.dim === "none" ? val : fromBase(val, op.dim, outUnits[idx]);
+      valEl.textContent = fmtNum(shown);
+      left.appendChild(lbl); left.appendChild(valEl); card.appendChild(left);
+
+      const right = document.createElement("div");
+      if (op.dim === "none") {
+        const box = document.createElement("div"); box.className = "static-unit"; box.textContent = op.ulabel || "—";
+        right.appendChild(box); outSummary.push([op.label, fmtNum(shown), op.ulabel || ""]);
+      } else {
+        const uSel = document.createElement("select");
+        Object.keys(UNITS[op.dim]).forEach(u => {
+          const o = document.createElement("option"); o.value = u; o.textContent = u;
+          if (outUnits[idx] === u) o.selected = true;
+          uSel.appendChild(o);
+        });
+        uSel.addEventListener("change", () => { outUnits[idx] = uSel.value; recalculate(); });
+        right.appendChild(uSel); outSummary.push([op.label, fmtNum(shown), outUnits[idx]]);
+      }
+      card.appendChild(right); outContainer.appendChild(card);
+    });
+
+    disp.forEach(([k, v, u]) => tbody.innerHTML += `<tr><td>Input</td><td>${k}</td><td>${v}</td><td>${u || "—"}</td></tr>`);
+    outSummary.forEach(([k, v, u]) => tbody.innerHTML += `<tr><td><strong>Output</strong></td><td><strong>${k}</strong></td><td><strong>${v}</strong></td><td>${u || "—"}</td></tr>`);
+    drawSensitivityChart(base);
+  } catch (err) {
+    const errDiv = document.createElement("div"); errDiv.className = "error-box";
+    errDiv.textContent = err.message || "Enter input parameters to compute results.";
+    outContainer.appendChild(errDiv);
+  }
+}
+
+function setupChartSelectors() {
+  const numInputs = currentFormula.inputs.filter(s => !s.options);
+  const numOutputs = currentFormula.outputs.map((o, i) => ({ o, i })).filter(x => !x.o.text);
+  const sec = document.getElementById("chart-section");
+  if (!numInputs.length || !numOutputs.length) { sec.style.display = "none"; return; }
+  sec.style.display = "block";
+  document.getElementById("chart-x").innerHTML = numInputs.map(s => `<option value="${s.key}">${s.label}</option>`).join("");
+  document.getElementById("chart-y").innerHTML = numOutputs.map(x => `<option value="${x.i}">${x.o.label}</option>`).join("");
+}
+
+function drawSensitivityChart(base) {
+  const canvas = document.getElementById("sens-canvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const xKey = document.getElementById("chart-x").value;
+  const yIdx = Number(document.getElementById("chart-y").value);
+  const sp = currentFormula.inputs.find(s => s.key === xKey);
+  const op = currentFormula.outputs[yIdx];
+  if (!sp || !op) return;
+
+  const x0 = base[xKey];
+  let lo = x0 > 0 ? 0.5 * x0 : (x0 < 0 ? 1.5 * x0 : -1);
+  let hi = x0 > 0 ? 1.5 * x0 : (x0 < 0 ? 0.5 * x0 : 1);
+  if (sp.dim === "temp") { lo = x0 - 150; hi = x0 + 150; }
+
+  const pts = [];
+  for (let i = 0; i <= 50; i++) {
+    const gx = lo + (hi - lo) * (i / 50);
+    try {
+      if (sp.pos && gx <= 0) continue;
+      const gy = currentFormula.fn(Object.assign({}, base, { [xKey]: gx }))[yIdx];
+      if (!isFinite(gy)) continue;
+      pts.push({
+        x: sp.dim === "none" ? gx : fromBase(gx, sp.dim, stateUnits[xKey]),
+        y: op.dim === "none" ? gy : fromBase(gy, op.dim, outUnits[yIdx])
+      });
+    } catch (e) {}
+  }
+  if (pts.length < 2) return;
+
+  const padL = 66, padR = 22, padT = 18, padB = 36;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x));
+  let minY = Math.min(...pts.map(p => p.y)), maxY = Math.max(...pts.map(p => p.y));
+  if (minY === maxY) { minY -= 1; maxY += 1; }
+
+  const mapX = x => padL + ((x - minX) / (maxX - minX || 1)) * plotW;
+  const mapY = y => padT + plotH - ((y - minY) / (maxY - minY || 1)) * plotH;
+
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+  for (let g = 0; g <= 4; g++) {
+    const gy = padT + (plotH * g) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(fmtNum(maxY - ((maxY - minY) * g) / 4), padL - 8, gy + 4);
+  }
+
+  ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2.5; ctx.beginPath();
+  pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(mapX(p.x), mapY(p.y)) : ctx.lineTo(mapX(p.x), mapY(p.y)));
+  ctx.stroke();
+
+  const cx = mapX(sp.dim === "none" ? x0 : fromBase(x0, sp.dim, stateUnits[xKey]));
+  const cy = mapY(op.dim === "none" ? currentFormula.fn(base)[yIdx] : fromBase(currentFormula.fn(base)[yIdx], op.dim, outUnits[yIdx]));
+  ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = "#334155"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+  const xUnit = sp.dim === "none" ? sp.ulabel : stateUnits[xKey];
+  ctx.fillText(`${sp.label} ${xUnit ? "(" + xUnit + ")" : ""}`, padL + plotW / 2, H - 10);
+}
+
+document.getElementById("cat-select").addEventListener("change", refreshFormulaList);
+document.getElementById("search-input").addEventListener("input", refreshFormulaList);
+document.getElementById("formula-select").addEventListener("change", e => loadFormula(e.target.value));
+document.getElementById("preset-select").addEventListener("change", () => {
+  const preset = PRESETS[document.getElementById("preset-select").value];
+  if (preset) {
+    currentFormula.inputs.forEach(sp => {
+      if (!sp.options && sp.dim !== "none" && preset[sp.dim] && preset[sp.dim] !== stateUnits[sp.key]) {
+        const parsed = parseFloat(String(stateValues[sp.key]).replace(/,/g, ""));
+        if (!isNaN(parsed)) stateValues[sp.key] = fmtNum(fromBase(toBase(parsed, sp.dim, stateUnits[sp.key]), sp.dim, preset[sp.dim]));
+        stateUnits[sp.key] = preset[sp.dim];
+      }
+    });
+    currentFormula.outputs.forEach((op, idx) => { if (!op.text && op.dim !== "none" && preset[op.dim]) outUnits[idx] = preset[op.dim]; });
+    renderInputs(); recalculate();
+  }
+});
+
+document.getElementById("reset-btn").addEventListener("click", () => loadFormula(currentFormula.id, true));
+document.getElementById("chart-x").addEventListener("change", recalculate);
+document.getElementById("chart-y").addEventListener("change", recalculate);
+document.getElementById("copy-btn").addEventListener("click", () => {
+  const rows = [...document.querySelectorAll("#summary-tbody tr")].map(tr => [...tr.children].map(td => td.textContent).join(": "));
+  navigator.clipboard?.writeText(`${currentFormula.name}\n${currentFormula.eq}\n` + rows.join("\n"));
+  const btn = document.getElementById("copy-btn"); btn.textContent = "Copied!";
+  setTimeout(() => btn.textContent = "Copy Result", 1500);
+});
+document.getElementById("csv-btn").addEventListener("click", () => {
+  const lines = ["Type,Parameter,Value,Unit"];
+  document.querySelectorAll("#summary-tbody tr").forEach(tr => lines.push([...tr.children].map(td => `"${td.textContent.replace(/"/g, '""')}"`).join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+  a.download = `${currentFormula.name.replace(/[^a-z0-9]/gi, "_")}.csv`;
+  a.click();
+});
+document.getElementById("print-btn").addEventListener("click", () => window.print());
+
+initSelectors();
+refreshFormulaList();
+
+// Remove any injected Netlify badge automatically
+function purgeNetlifyBadge() {
+  document.querySelectorAll('a[href*="netlify.com"], [class*="netlify"], [id*="netlify"]').forEach(el => el.remove());
+}
+purgeNetlifyBadge();
+new MutationObserver(purgeNetlifyBadge).observe(document.documentElement, { childList: true, subtree: true });
+
+// Lightweight non-blocking PWA setup for genuine "Install app" + fast startup
+setTimeout(() => {
+  try {
+    const makePng = (size) => {
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const g = c.getContext("2d");
+      g.fillStyle = "#0f172a";
+      g.beginPath(); g.roundRect(0, 0, size, size, size * 0.21); g.fill();
+      g.strokeStyle = "#38bdf8"; g.lineWidth = Math.max(3, size * 0.035);
+      g.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i - Math.PI / 2;
+        const x = size / 2 + size * 0.37 * Math.cos(ang);
+        const y = size / 2 + size * 0.37 * Math.sin(ang);
+        i === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.closePath(); g.stroke();
+      g.fillStyle = "#ffffff";
+      g.font = `800 ${Math.round(size * 0.33)}px Arial, sans-serif`;
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("MC", size / 2, size * 0.53);
+      return c.toDataURL("image/png");
+    };
+    const p192 = makePng(192), p512 = makePng(512);
+    document.getElementById("app-icon").href = p192;
+    document.getElementById("apple-icon").href = p192;
+    const manifest = {
+      name: "Metallurgy Calculator",
+      short_name: "MetCalc",
+      description: "Materials Engineering Suite",
+      start_url: location.href,
+      scope: location.origin + "/",
+      display: "standalone",
+      background_color: "#0f172a",
+      theme_color: "#0f172a",
+      icons: [
+        { src: p192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+        { src: p512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ]
+    };
+    document.getElementById("app-manifest").href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+  } catch (e) {}
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    const swCode = `
+      self.addEventListener('install', e => self.skipWaiting());
+      self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+      self.addEventListener('fetch', e => {
+        e.respondWith(fetch(e.request).then(r => {
+          const copy = r.clone();
+          caches.open('mc-pwa-v1').then(c => c.put(e.request, copy)).catch(() => {});
+          return r;
+        }).catch(() => caches.match(e.request)));
+      });
+    `;
+    const swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
+    navigator.serviceWorker.register(swUrl).catch(() => {});
+  }
+}, 400);
+</script>
+</body>
+</html>
